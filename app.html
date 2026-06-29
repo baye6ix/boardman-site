@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOARDMAN — P2P Betting Exchange (Prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font-ui:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --font-display:'Archivo','Inter',ui-sans-serif,system-ui,sans-serif;
+    --green:#1D9E75; --green-d:#0F6E56; --green-l:#E1F5EE;
+    --ink:#10231C; --muted:#5F6B66; --line:#E3E8E5; --bg:#F6F8F7; --card:#FFFFFF;
+    --gold:#E9A30B; --gold-l:#FBEFD0; --red:#D85A30; --red-l:#FAECE7;
+    --purple:#7F77DD; --purple-l:#EEEDFE; --shadow:0 1px 2px rgba(16,35,28,.06),0 6px 20px rgba(16,35,28,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-ui);font-feature-settings:'tnum' 1,'cv05' 1;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.1px}
+  .logo,h1,h2.sec,.ev .match,.stat .v,.bet .ttl,.escrow .amt,.win b,.s-rev{font-family:var(--font-display)}
+  .stat .v,.escrow .amt,.led .amt,.bdg,.mock .big{font-variant-numeric:tabular-nums}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 80px}
+  header{position:sticky;top:0;z-index:20;background:rgba(246,248,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 18px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.3px}
+  .logo .mark{width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:var(--shadow)}
+  .tag{font-size:11px;font-weight:700;color:var(--green-d);background:var(--green-l);padding:3px 8px;border-radius:20px}
+  .spacer{flex:1}
+  .demo-pill{font-size:11px;color:var(--muted);border:1px dashed var(--line);padding:5px 10px;border-radius:20px}
+  .hwallet{display:inline-flex;align-items:center;gap:7px;background:var(--green-l);border:1px solid var(--green);border-radius:9px;padding:4px 11px}
+  .hwallet .hw-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+  .hwallet .hw-v{font-size:14px;font-weight:800;color:var(--green-d);font-family:var(--font-display);font-variant-numeric:tabular-nums}
+  .strip{display:none}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:22px;font-weight:800;margin-top:5px;letter-spacing:-.5px}
+  .stat .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .v.you{color:var(--green-d)} .v.board{color:var(--gold)}
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin:6px 0 18px;box-shadow:var(--shadow);width:fit-content;flex-wrap:wrap}
+  .tab{border:0;background:transparent;font:inherit;font-weight:700;font-size:13.5px;color:var(--muted);padding:8px 16px;border-radius:8px;cursor:pointer}
+  .tab.on{background:var(--green);color:#fff}
+  .tab .pip{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;font-size:11px;background:var(--green-l);color:var(--green-d);border-radius:10px}
+  .tab.on .pip{background:rgba(255,255,255,.25);color:#fff}
+  h2.sec{font-size:15px;margin:4px 0 12px;letter-spacing:-.2px}
+  .sec-sub{font-size:12.5px;color:var(--muted);margin:-8px 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}}
+  .ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+  .ev .top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .badge{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:6px}
+  .b-foot{background:var(--green-l);color:var(--green-d)} .b-tv{background:var(--purple-l);color:var(--purple)} .b-sport{background:var(--gold-l);color:#9a6b06}
+  .ev .when{font-size:11.5px;color:var(--muted);margin-left:auto}
+  .ev .match{font-weight:800;font-size:16px;letter-spacing:-.3px}
+  .ev .q{font-size:13px;color:var(--muted);margin-top:3px}
+  .sides{display:flex;gap:8px;margin-top:13px}
+  .side{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;transition:.12s}
+  .side:hover{border-color:var(--green)}
+  .side.sel{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+  .side small{display:block;font-weight:600;color:var(--muted);font-size:10.5px;margin-top:2px}
+  .side .crest{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:6px}
+  .stakerow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+  .inp{flex:1;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+  .inp span{color:var(--muted);font-weight:700} .inp input{border:0;outline:0;font:inherit;font-weight:700;font-size:15px;width:100%;padding:10px 6px;background:transparent}
+  .btn{border:0;font:inherit;font-weight:800;font-size:13.5px;border-radius:10px;padding:11px 16px;cursor:pointer;transition:.12s}
+  .btn.primary{background:var(--green);color:#fff} .btn.primary:hover{background:var(--green-d)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)} .btn.ghost:hover{border-color:var(--green)}
+  .btn.gold{background:var(--gold);color:#fff} .btn.danger{background:var(--red);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .chips{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .chip{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 11px;cursor:pointer;color:var(--muted)}
+  .chip:hover{border-color:var(--green);color:var(--green-d)}
+  .chip.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+  .filterbar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .bet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+  .bet .h{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .st{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:20px}
+  .st-open{background:var(--gold-l);color:#9a6b06} .st-matched{background:var(--purple-l);color:var(--purple)} .st-settled{background:var(--green-l);color:var(--green-d)}
+  .bet .ttl{font-weight:800;font-size:14.5px}
+  .bet .meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .pick{display:inline-block;background:var(--green-l);color:var(--green-d);font-weight:800;border-radius:6px;padding:1px 7px;font-size:12px}
+  .pick.opp{background:var(--red-l);color:var(--red)}
+  .bet .act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .escrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:var(--green-l);border-radius:10px;font-size:12.5px;font-weight:700;color:var(--green-d)}
+  .escrow .amt{margin-left:auto;font-size:14px}
+  .win{background:var(--green-l);border:1px solid var(--green);border-radius:10px;padding:11px 13px;margin-top:11px;font-size:13px;line-height:1.5}
+  .win b{color:var(--green-d)} .win .rake{color:#9a6b06;font-weight:800}
+  /* find-a-bet offer card */
+  .offer .who{display:flex;align-items:center;gap:9px;margin-top:11px}
+  .offer .av{width:30px;height:30px;border-radius:50%;background:var(--purple-l);color:var(--purple);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+  .offer .who .txt{font-size:13px;line-height:1.45}
+  .offer .who .txt b{font-weight:800}
+  .offer .youtake{margin-top:11px;font-size:13px;background:var(--green-l);border-radius:8px;padding:8px 11px;color:var(--green-d);font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-size:13.5px}
+  .led{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .led .row{display:flex;align-items:center;gap:12px;padding:11px 15px;border-bottom:1px solid var(--line);font-size:13px}
+  .led .row:last-child{border-bottom:0}
+  .led .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+  .led .desc{flex:1} .led .desc small{display:block;color:var(--muted);font-size:11px}
+  .led .amt{font-weight:800;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green-d)} .neg{color:var(--red)} .neu{color:var(--muted)}
+  .bell-wrap{position:relative}
+  .bell{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:38px;font-size:17px;cursor:pointer;display:grid;place-items:center}
+  .bell:hover{border-color:var(--green)}
+  .bdg{position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:10px;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .ncenter{position:absolute;right:0;top:48px;width:330px;max-height:400px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 44px rgba(16,35,28,.18);z-index:60}
+  .nchead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800;font-size:13px;position:sticky;top:0;background:var(--card)}
+  .nclear{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .nclear:hover{color:var(--red)}
+  .noti{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
+  .noti:last-child{border-bottom:0}
+  .noti:hover{background:var(--bg)}
+  .noti .nic{width:28px;height:28px;border-radius:8px;background:var(--green-l);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+  .noti .ntxt{line-height:1.4}
+  .noti .ntime{color:var(--muted);font-size:10.5px;margin-top:3px}
+  .nempty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12.5px}
+  #toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  .toast{background:var(--ink);color:#fff;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:rise .25s ease;max-width:320px}
+  .toast.good{background:var(--green-d)} .toast.gold{background:#9a6b06}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+  .soon{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+  .soon h3{margin:0 0 6px;font-size:16px} .soon p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .note{font-size:11.5px;color:var(--muted);margin-top:6px}
+  /* ===== Dark mode ===== */
+  body.dark{
+    --bg:#0A1410; --card:#12201A; --ink:#E9F1ED; --muted:#8CA69B; --line:#23382E;
+    --green:#27B888; --green-l:#15362B; --gold-l:#33290F; --red-l:#371D14; --purple-l:#211E39;
+    color-scheme:dark;
+  }
+  body.dark header{background:rgba(10,20,16,.92)}
+  body.dark .side,body.dark .inp,body.dark .btn.ghost,body.dark .chip,body.dark .bell{background:#0E1A15;border-color:var(--line);color:var(--ink)}
+  body.dark .chip{color:var(--muted)}
+  body.dark .tag,body.dark .pick,body.dark .side.sel,body.dark .escrow,body.dark .st-settled,body.dark .b-foot,body.dark .v.you,body.dark .win b,body.dark .youtake,body.dark .chip.on,body.dark .tab:not(.on) .pip,body.dark .led .pos,body.dark .hwallet .hw-k,body.dark .hwallet .hw-v{color:#62E3BD}
+  body.dark .st-open,body.dark .b-sport,body.dark .win .rake{color:#F2C879}
+  body.dark .st-matched,body.dark .b-tv,body.dark .offer .av{color:#B6AEF2}
+  body.dark .pick.opp{color:#F0A184}
+  body.dark .win{border-color:rgba(39,184,136,.45)}
+  body.dark .toast{background:#1B2C24}
+  body.dark .btn.primary:hover{background:#1F9E75}
+  body.dark .demo-pill,body.dark .note,body.dark .sec-sub,body.dark .empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo"><span class="mark">₦</span> BOARDMAN</div>
+    <span class="tag">P2P Betting Exchange · Nigeria</span>
+    <span class="spacer"></span>
+    <span class="demo-pill">Prototype · simulated naira · no real money</span>
+    <button class="bell" id="theme" aria-label="Toggle theme" title="Toggle light / dark">🌙</button>
+    <div class="bell-wrap">
+      <button class="bell" id="bell" aria-label="Notifications" title="Notifications">🔔<span class="bdg" id="bdg" hidden>0</span></button>
+      <div class="ncenter" id="ncenter" hidden>
+        <div class="nchead"><span>🔔 Notifications</span><button class="nclear" id="nclear">Clear all</button></div>
+        <div id="notes"></div>
+      </div>
+    </div>
+    <div class="hwallet" title="Your wallet balance"><span class="hw-dot"></span><span class="hw-v" id="hw-balance">₦0</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="strip">
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--green)"></span> Your wallet</div>
+      <div class="v you" id="s-you">₦0</div>
+      <div class="sub" id="s-you-lock">₦0 locked in bets</div>
+    </div>
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--purple)"></span> Opponents pool</div>
+      <div class="v" id="s-opp">₦0</div>
+      <div class="sub">all your counter-parties</div>
+    </div>
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--gold)"></span> In escrow</div>
+      <div class="v" id="s-escrow" style="color:var(--ink)">₦0</div>
+      <div class="sub">stakes the board is holding</div>
+    </div>
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--gold)"></span> Board revenue</div>
+      <div class="v board" id="s-rev">₦0</div>
+      <div class="sub" id="s-rev-sub">commission earned · 0 bets</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="markets">Markets</button>
+    <button class="tab" data-tab="find">Find a Bet <span class="pip" id="pip-find">0</span></button>
+    <button class="tab" data-tab="bets">My Bets <span class="pip" id="pip-bets">0</span></button>
+    <button class="tab" data-tab="ledger">Ledger</button>
+    <button class="tab" data-tab="more">Engines</button>
+  </div>
+
+  <section id="tab-markets">
+    <h2 class="sec">Create a bet — pick a side and challenge the board</h2>
+    <div class="sec-sub" id="mkt-src">Loading live fixtures…</div>
+    <div class="grid" id="events"></div>
+  </section>
+
+  <section id="tab-find" style="display:none">
+    <h2 class="sec">Find a bet — take the other side of someone's open bet</h2>
+    <div class="sec-sub">These are live bets other users posted. Tap one to instantly match and lock both stakes.</div>
+    <div class="filterbar" id="filters">
+      <button class="chip on" data-filter="all">All</button>
+      <button class="chip" data-filter="football">⚽ Football</button>
+      <button class="chip" data-filter="tv">🎬 Reality TV</button>
+      <button class="chip" data-filter="other">🥊 Other</button>
+    </div>
+    <div class="grid" id="book"></div>
+  </section>
+
+  <section id="tab-bets" style="display:none">
+    <h2 class="sec">Your bets</h2>
+    <div id="bets"></div>
+  </section>
+
+  <section id="tab-ledger" style="display:none">
+    <h2 class="sec">Money ledger — every kobo is traceable</h2>
+    <div class="led" id="ledger"></div>
+  </section>
+
+  <section id="tab-more" style="display:none">
+    <h2 class="sec">Three engines, one board</h2>
+    <div class="grid">
+      <div class="soon">
+        <span class="badge b-foot">Live in prototype</span>
+        <h3 style="margin-top:8px">⚔️ Head-to-Head</h3>
+        <p>Post a bet or take someone else's open bet. Even-money stakes, winner takes the pot minus our cut. The social, viral launch product.</p>
+      </div>
+      <div class="soon">
+        <span class="badge b-sport">Step 4 — backend</span>
+        <h3 style="margin-top:8px">📈 Exchange (back / lay)</h3>
+        <p>Users post their own odds & stake; the engine matches backers with layers and supports partial fills. The deep-liquidity moat for football & sports.</p>
+      </div>
+      <div class="soon">
+        <span class="badge b-tv">Step 4 — backend</span>
+        <h3 style="margin-top:8px">🎬 Pool (parimutuel)</h3>
+        <p>Everyone stakes into one pool for a many-outcome market (e.g. “Who wins BBNaija?”). Winners split the pool minus our cut.</p>
+      </div>
+      <div class="soon">
+        <span class="badge" style="background:var(--gold-l);color:#9a6b06">The rule</span>
+        <h3 style="margin-top:8px">🛡️ The board never bets</h3>
+        <p>Across all three engines we only ever hold stakes and take a flat commission. Zero position risk — revenue scales with volume matched, not with who wins.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const RAKE = 0.05; // 5% commission on winnings
+const fmt = n => '₦' + Math.round(n).toLocaleString('en-NG');
+const opp = s => s==='a' ? 'b' : 'a';
+const NAMES = ['Tunde','Chidi','Amaka','Emeka','Bisi','Musa','Ngozi','Yusuf','Femi','Zainab'];
+
+// --- Markets: live football fixtures (TheSportsDB) blended with curated specials ---
+const CURATED_EXTRA = [
+  {id:'tv1',  cat:'tv',    badge:'b-tv',    label:'BBNaija', when:'Sun 19:00', match:'BBNaija Sunday Eviction', q:'Does Ada get evicted?', a:'Ada OUT', b:'Ada SAFE'},
+  {id:'box1', cat:'other', badge:'b-sport', label:'Boxing',  when:'Fri 22:00', match:'Okoro vs Bello',          q:'Who wins the bout?',    a:'Okoro',   b:'Bello'},
+];
+const FALLBACK_FOOTBALL = [
+  {id:'e1', cat:'football', badge:'b-foot', label:'NPFL',  when:'Today 17:00', match:'Enyimba vs Rivers United', q:'Match winner', a:'Enyimba', b:'Rivers Utd'},
+  {id:'e2', cat:'football', badge:'b-foot', label:'EPL',   when:'Sat 13:30',   match:'Arsenal vs Chelsea',      q:'Match winner (draw = void)', a:'Arsenal', b:'Chelsea'},
+  {id:'e3', cat:'football', badge:'b-foot', label:'AFCON', when:'Sun 20:00',   match:'🇳🇬 Nigeria vs Ghana 🇬🇭', q:'Who wins the derby?', a:'Nigeria', b:'Ghana'},
+];
+// Renders instantly on the fallback; live fixtures replace the football ones once fetched.
+let EVENTS = [...FALLBACK_FOOTBALL, ...CURATED_EXTRA];
+
+function fmtKick(iso){
+  try{ const d=new Date(iso); if(isNaN(d.getTime())) return '';
+    const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const p=n=>String(n).padStart(2,'0');
+    return D[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]+' · '+p(d.getHours())+':'+p(d.getMinutes());
+  }catch(_){ return ''; }
+}
+
+let state = {
+  you:50000, pool:200000,
+  rev:0, settledCount:0, notes:[], unread:0,
+  bets:[], ledger:[], seq:1, sel:{}, filter:'all', live:false,
+  book:[], // open offers from other users — seeded from current events at startup
+};
+
+const evById = id => EVENTS.find(e=>e.id===id);
+
+function seedBook(){
+  const stakes=[1500,2000,2500,3000,5000,4000];
+  return EVENTS.slice(0,6).map((ev,i)=>({ id:'o'+(i+1), evId:ev.id, by:NAMES[i%NAMES.length], side:(i%2?'b':'a'), stake:stakes[i%stakes.length] }));
+}
+
+async function loadLiveMatches(){
+  const src=document.getElementById('mkt-src');
+  // Fetch sequentially — the free TheSportsDB key rate-limits bursts of parallel calls.
+  const leagues=[{id:4429,label:'World Cup'},{id:4503,label:'Club WC'},{id:4328,label:'EPL'},{id:4480,label:'UCL'},{id:4335,label:'La Liga'},{id:4332,label:'Serie A'},{id:4331,label:'Bundesliga'}];
+  let live=[];
+  for(const l of leagues){
+    try{
+      const r=await fetch('https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id='+l.id);
+      if(!r.ok) continue;
+      const j=await r.json(); const events=(j&&j.events)||[];
+      events.slice(0,3).forEach(ev=>{
+        if(!ev.strHomeTeam||!ev.strAwayTeam) return;
+        live.push({ id:'sdb'+ev.idEvent, cat:'football', badge:'b-foot', label:l.label,
+          when:fmtKick(ev.strTimestamp||(ev.dateEvent+'T'+(ev.strTime||'00:00:00'))),
+          match:ev.strHomeTeam+' vs '+ev.strAwayTeam, q:'Match winner (draw = void)',
+          a:ev.strHomeTeam, b:ev.strAwayTeam, aBadge:ev.strHomeTeamBadge, bBadge:ev.strAwayTeamBadge });
+      });
+    }catch(_){ /* skip this league, keep going */ }
+  }
+  if(live.length){
+    EVENTS=[...live, ...CURATED_EXTRA];
+    if(state.bets.length===0) state.book=seedBook();
+    state.live=true; renderAll();
+    if(src) src.innerHTML='<b style="color:var(--green-d)">● LIVE</b> · '+live.length+' real fixtures via TheSportsDB + curated specials';
+    notify('📡','Live fixtures loaded — '+live.length+' real matches from TheSportsDB','good');
+  } else {
+    if(src) src.textContent='Showing sample fixtures — could not reach the live source right now.';
+  }
+}
+const lockedAmt = () => state.bets.filter(b=>b.status!=='settled').reduce((s,b)=>s+b.stake,0);
+const escrowTotal = () => state.bets.filter(b=>b.status==='matched').reduce((s,b)=>s+b.stake*2,0);
+function log(icon,kind,desc,sub,amt){ state.ledger.unshift({icon,kind,desc,sub,amt}); }
+function toast(msg,cls){ const t=document.createElement('div'); t.className='toast '+(cls||''); t.innerHTML=msg; document.getElementById('toasts').appendChild(t); setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},2800); }
+function randName(){ return NAMES[Math.floor(Math.random()*NAMES.length)]; }
+function timeAgo(ts){ const s=Math.floor((Date.now()-ts)/1000); if(s<5)return 'just now'; if(s<60)return s+'s ago'; const m=Math.floor(s/60); if(m<60)return m+'m ago'; return Math.floor(m/60)+'h ago'; }
+function notify(icon,text,cls){ state.notes.unshift({icon,text,ts:Date.now()}); state.unread++; toast(text,cls); renderNotes(); }
+
+function renderStrip(){
+  document.getElementById('s-you').textContent=fmt(state.you);
+  const hb=document.getElementById('hw-balance'); if(hb) hb.textContent=fmt(state.you);
+  document.getElementById('s-you-lock').textContent=fmt(lockedAmt())+' locked in bets';
+  document.getElementById('s-opp').textContent=fmt(state.pool);
+  document.getElementById('s-escrow').textContent=fmt(escrowTotal());
+  document.getElementById('s-rev').textContent=fmt(state.rev);
+  document.getElementById('s-rev-sub').textContent='commission earned · '+state.settledCount+' bet'+(state.settledCount===1?'':'s');
+  document.getElementById('pip-bets').textContent=state.bets.length;
+  document.getElementById('pip-find').textContent=state.book.length;
+}
+
+function renderEvents(){
+  const host=document.getElementById('events'); host.innerHTML='';
+  EVENTS.forEach(ev=>{
+    const sel=state.sel[ev.id]||{};
+    const el=document.createElement('div'); el.className='ev';
+    el.innerHTML=`
+      <div class="top"><span class="badge ${ev.badge}">${ev.label}</span><span class="when">${ev.when}</span></div>
+      <div class="match">${ev.match}</div>
+      <div class="q">${ev.q}</div>
+      <div class="sides">
+        <div class="side ${sel.pick==='a'?'sel':''}" data-ev="${ev.id}" data-pick="a">${ev.aBadge?`<img class="crest" src="${ev.aBadge}" onerror="this.remove()">`:''}${ev.a}<small>your pick</small></div>
+        <div class="side ${sel.pick==='b'?'sel':''}" data-ev="${ev.id}" data-pick="b">${ev.bBadge?`<img class="crest" src="${ev.bBadge}" onerror="this.remove()">`:''}${ev.b}<small>your pick</small></div>
+      </div>
+      <div class="stakerow">
+        <label class="inp"><span>₦</span><input type="number" min="100" step="100" placeholder="stake" value="${sel.stake||''}" data-stake="${ev.id}"></label>
+        <button class="btn primary" data-post="${ev.id}">Post bet</button>
+      </div>
+      <div class="chips">${[1000,2000,5000,10000].map(v=>`<button class="chip" data-quick="${ev.id}" data-v="${v}">₦${v.toLocaleString()}</button>`).join('')}</div>
+      <div class="note">Even-money: you stake ₦X, opponent stakes ₦X. Winner gets ₦2X minus our 5% cut.</div>`;
+    host.appendChild(el);
+  });
+}
+
+function renderBook(){
+  const host=document.getElementById('book'); host.innerHTML='';
+  const list=state.book.filter(o=> state.filter==='all' || evById(o.evId).cat===state.filter);
+  if(!list.length){ host.innerHTML=`<div class="empty">No open bets in this category right now. Try “All”, or post your own from <b>Markets</b>.</div>`; return; }
+  list.forEach(o=>{
+    const ev=evById(o.evId);
+    const theirLabel=o.side==='a'?ev.a:ev.b;
+    const yourLabel=o.side==='a'?ev.b:ev.a;
+    const el=document.createElement('div'); el.className='ev offer';
+    el.innerHTML=`
+      <div class="top"><span class="badge ${ev.badge}">${ev.label}</span><span class="when">${ev.when}</span></div>
+      <div class="match">${ev.match}</div>
+      <div class="who"><div class="av">${o.by[0]}</div><div class="txt"><b>${o.by}</b> backs <span class="pick opp">${theirLabel}</span> for <b>${fmt(o.stake)}</b></div></div>
+      <div class="youtake">→ You'd back <b>${yourLabel}</b> · match ${fmt(o.stake)}</div>
+      <div class="act"><button class="btn gold" data-take="${o.id}">Take this bet · stake ${fmt(o.stake)}</button></div>`;
+    host.appendChild(el);
+  });
+}
+
+function betCard(b){
+  const ev=evById(b.evId);
+  const myLabel=b.mySide==='a'?ev.a:ev.b;
+  const oppLabel=b.mySide==='a'?ev.b:ev.a;
+  let body='';
+  if(b.status==='open'){
+    body=`<div class="meta">You backed <span class="pick">${myLabel}</span> · waiting for someone to take <span class="pick opp">${oppLabel}</span></div>
+      <div class="escrow">🔒 Your ${fmt(b.stake)} is locked, waiting for a taker <span class="amt">${fmt(b.stake)}</span></div>
+      <div class="act"><button class="btn gold" data-accept="${b.id}">▶ Simulate someone taking the other side</button></div>`;
+  } else if(b.status==='matched'){
+    body=`<div class="meta">You: <span class="pick">${myLabel}</span> &nbsp;vs&nbsp; ${b.oppName}: <span class="pick opp">${oppLabel}</span></div>
+      <div class="escrow">🔒 Matched — both stakes in escrow <span class="amt">${fmt(b.stake*2)}</span></div>
+      <div class="act">
+        <button class="btn primary" data-resolve="${b.id}" data-out="a">Result: ${ev.a} wins</button>
+        <button class="btn ghost" data-resolve="${b.id}" data-out="b">Result: ${ev.b} wins</button>
+      </div>`;
+  } else {
+    const youWon=b.winner==='you', payout=b.stake*2-b.stake*RAKE;
+    body=`<div class="meta">You backed <span class="pick">${myLabel}</span> · ${b.outLabel} won</div>
+      <div class="win">
+        ${youWon
+          ? `🎉 <b>You won ${fmt(payout)}</b> (${fmt(b.stake)} back + ${fmt(b.stake)} winnings − <span class="rake">${fmt(b.stake*RAKE)} board cut</span>)`
+          : `${b.oppName} won ${fmt(payout)}. Your ${fmt(b.stake)} went to the winner.`}
+        <div style="margin-top:6px;font-size:12px;color:var(--muted)">Boardman commission on this bet: <b class="rake">${fmt(b.stake*RAKE)}</b> · the board carried zero risk.</div>
+      </div>`;
+  }
+  const sc=b.status==='open'?'st-open':b.status==='matched'?'st-matched':'st-settled';
+  const origin=b.origin==='found'?'taken':'posted';
+  return `<div class="bet"><div class="h"><span class="st ${sc}">${b.status}</span>
+      <span class="when" style="margin-left:auto;font-size:11.5px;color:var(--muted)">${ev.label} · ${origin}</span></div>
+    <div class="ttl">${ev.match}</div>${body}</div>`;
+}
+
+function renderBets(){
+  const host=document.getElementById('bets');
+  host.innerHTML = state.bets.length ? state.bets.map(betCard).join('')
+    : `<div class="empty">No bets yet. <b>Create</b> one from Markets, or <b>Find a Bet</b> to take someone's open bet.</div>`;
+}
+
+function renderLedger(){
+  const host=document.getElementById('ledger');
+  if(!state.ledger.length){ host.innerHTML=`<div class="empty" style="border:0">No movements yet — every stake, payout and commission will show here.</div>`; return; }
+  host.innerHTML=state.ledger.map(r=>{
+    const sign=r.amt>0?'pos':r.amt<0?'neg':'neu';
+    const amt=r.amt===0?'—':(r.amt>0?'+'+fmt(r.amt):'−'+fmt(Math.abs(r.amt)));
+    const bg={lock:'var(--gold-l)',pay:'var(--green-l)',rake:'var(--gold-l)',post:'var(--purple-l)',take:'var(--purple-l)'}[r.kind]||'var(--line)';
+    return `<div class="row"><div class="ic" style="background:${bg}">${r.icon}</div><div class="desc">${r.desc}<small>${r.sub}</small></div><div class="amt ${sign}">${amt}</div></div>`;
+  }).join('');
+}
+
+function renderNotes(){
+  const b=document.getElementById('bdg');
+  if(state.unread>0){ b.hidden=false; b.textContent=state.unread>9?'9+':state.unread; } else { b.hidden=true; }
+  const host=document.getElementById('notes');
+  host.innerHTML = state.notes.length
+    ? state.notes.slice(0,30).map(n=>`<div class="noti" data-noti><div class="nic">${n.icon}</div><div><div class="ntxt">${n.text}</div><div class="ntime">${timeAgo(n.ts)}</div></div></div>`).join('')
+    : `<div class="nempty">No notifications yet. Sit tight — bets are coming.</div>`;
+}
+
+function renderAll(){ renderStrip(); renderEvents(); renderBook(); renderBets(); renderLedger(); renderNotes(); }
+
+function goTab(name){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===name));
+  ['markets','find','bets','ledger','more'].forEach(n=>document.getElementById('tab-'+n).style.display=(n===name?'':'none'));
+}
+
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-tab],[data-pick],[data-post],[data-quick],[data-accept],[data-resolve],[data-take],[data-filter],[data-noti]');
+  if(!t) return;
+
+  if(t.hasAttribute('data-noti')){ goTab('find'); document.getElementById('ncenter').hidden=true; return; }
+  if(t.dataset.tab){ goTab(t.dataset.tab); return; }
+  if(t.dataset.filter){ state.filter=t.dataset.filter; document.querySelectorAll('#filters .chip').forEach(c=>c.classList.toggle('on',c===t)); renderBook(); return; }
+  if(t.dataset.pick){ const id=t.dataset.ev; state.sel[id]=Object.assign({},state.sel[id],{pick:t.dataset.pick}); renderEvents(); return; }
+  if(t.dataset.quick){ const id=t.dataset.quick; state.sel[id]=Object.assign({},state.sel[id],{stake:+t.dataset.v}); renderEvents(); return; }
+
+  // post your own bet
+  if(t.dataset.post){
+    const id=t.dataset.post, sel=state.sel[id]||{};
+    const inp=document.querySelector(`[data-stake="${id}"]`);
+    const stake=+(inp&&inp.value)||sel.stake||0; const ev=evById(id);
+    if(!sel.pick){ toast('Pick a side first ☝️'); return; }
+    if(stake<100){ toast('Enter a stake of at least ₦100'); return; }
+    if(stake>state.you){ toast('Not enough balance for that stake'); return; }
+    state.you-=stake;
+    state.bets.unshift({id:state.seq++, evId:id, mySide:sel.pick, oppName:null, stake, status:'open', origin:'posted'});
+    log('📤','post',`You posted a bet on ${ev.match}`,`Backed ${sel.pick==='a'?ev.a:ev.b} · stake locked from wallet`,-stake);
+    state.sel[id]={}; notify('📤','You placed a '+fmt(stake)+' bet on <b>'+(sel.pick==='a'?ev.a:ev.b)+'</b>','good'); goTab('bets'); renderAll(); return;
+  }
+
+  // take an open bet from the Find-a-Bet book
+  if(t.dataset.take){
+    const o=state.book.find(x=>x.id===t.dataset.take); if(!o) return; const ev=evById(o.evId);
+    if(o.stake>state.you){ toast('Not enough balance to take that bet'); return; }
+    state.you-=o.stake; state.pool-=o.stake;
+    const mySide=opp(o.side);
+    state.bets.unshift({id:state.seq++, evId:o.evId, mySide, oppName:o.by, stake:o.stake, status:'matched', origin:'found'});
+    state.book=state.book.filter(x=>x.id!==o.id);
+    log('📥','take',`You took ${o.by}'s bet on ${ev.match}`,`You backed ${mySide==='a'?ev.a:ev.b} · both stakes now in escrow`,-o.stake);
+    notify('📥','You took <b>'+o.by+"</b>'s "+fmt(o.stake)+' bet — both stakes in escrow','good'); goTab('bets'); renderAll(); return;
+  }
+
+  // simulate someone accepting your open posted bet
+  if(t.dataset.accept){
+    const b=state.bets.find(x=>x.id==t.dataset.accept); if(!b) return; const ev=evById(b.evId);
+    if(b.stake>state.pool){ toast('Opponents pool too low — try a smaller stake'); return; }
+    const name=randName(); state.pool-=b.stake; b.oppName=name; b.status='matched';
+    log('🤝','lock',`${name} matched your bet on ${ev.match}`,`Took ${b.mySide==='a'?ev.b:ev.a} · both stakes now in escrow`,-b.stake);
+    notify('🤝','<b>'+name+'</b> placed a '+fmt(b.stake)+' bet against you — matched!','good'); renderAll(); return;
+  }
+
+  // resolve a matched bet
+  if(t.dataset.resolve){
+    const b=state.bets.find(x=>x.id==t.dataset.resolve); if(!b) return; const ev=evById(b.evId);
+    const out=t.dataset.out, youWon=(b.mySide===out);
+    b.status='settled'; b.winner=youWon?'you':'opp'; b.outLabel=out==='a'?ev.a:ev.b;
+    const pot=b.stake*2, cut=b.stake*RAKE, payout=pot-cut; state.rev+=cut; state.settledCount++;
+    if(youWon) state.you+=payout; else state.pool+=payout;
+    log('🏆','pay',`${b.outLabel} won — ${youWon?'you':b.oppName} paid out`,`Pot ${fmt(pot)} → winner ${fmt(payout)}`,youWon?payout:0);
+    log('💰','rake',`Boardman commission on ${ev.match}`,'5% of winnings · board carried no risk',cut);
+    notify('🏆',(youWon?'🎉 You won '+fmt(payout):b.oppName+' won — your stake went to winner')+' · board kept '+fmt(cut),youWon?'good':'gold'); renderAll(); return;
+  }
+});
+
+// --- live activity: other users dropping bets onto the board ---
+function simulateIncomingBet(){
+  if(state.book.length>=14) return; // don't flood the board
+  const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  const side=Math.random()<0.5?'a':'b';
+  const stakes=[1000,1500,2000,2500,3000,5000,7500,10000];
+  const stake=stakes[Math.floor(Math.random()*stakes.length)];
+  const by=randName();
+  const theirLabel=side==='a'?ev.a:ev.b;
+  state.book.unshift({id:'o'+Date.now(), evId:ev.id, by, side, stake});
+  notify('🎯','<b>'+by+'</b> placed a '+fmt(stake)+' bet on <b>'+theirLabel+'</b> — take the other side','');
+  renderBook(); renderStrip();
+}
+
+// --- notification center wiring ---
+document.getElementById('bell').addEventListener('click', e=>{
+  e.stopPropagation();
+  const c=document.getElementById('ncenter'); const opening=c.hidden; c.hidden=!c.hidden;
+  if(opening){ state.unread=0; renderNotes(); }
+});
+document.getElementById('nclear').addEventListener('click', e=>{ e.stopPropagation(); state.notes=[]; state.unread=0; renderNotes(); });
+document.addEventListener('click', e=>{ const c=document.getElementById('ncenter'); if(c && !c.hidden && !e.target.closest('.bell-wrap')) c.hidden=true; });
+
+setTimeout(simulateIncomingBet, 3500);
+setInterval(simulateIncomingBet, 8000);
+
+// theme toggle (light / dark)
+(function(){
+  const tbtn = document.getElementById('theme');
+  function apply(t){ document.body.classList.toggle('dark', t==='dark'); if(tbtn) tbtn.textContent = t==='dark' ? '☀️' : '🌙'; }
+  let theme = localStorage.getItem('boardman_theme') || ((window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+  apply(theme);
+  if(tbtn) tbtn.addEventListener('click', ()=>{ theme = document.body.classList.contains('dark') ? 'light' : 'dark'; localStorage.setItem('boardman_theme', theme); apply(theme); });
+})();
+
+state.book = seedBook();
+renderAll();
+loadLiveMatches();
+</script>
+</body>
+</html>

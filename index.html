@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOARDMAN — Nigeria's Peer-to-Peer Betting Exchange</title>
+<meta name="description" content="Bet your padi at fair odds. BOARDMAN matches you against other Nigerians on football and the shows you love — no house, no rigged odds, just a small cut." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font-ui:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --font-display:'Archivo','Inter',ui-sans-serif,system-ui,sans-serif;
+    --green:#1D9E75; --green-d:#0F6E56; --green-dd:#04342C; --green-l:#E1F5EE;
+    --ink:#10231C; --muted:#5F6B66; --line:#E6EAE8; --bg:#FFFFFF; --soft:#F6F8F7;
+    --gold:#E9A30B; --gold-l:#FBEFD0; --purple:#7F77DD; --purple-l:#EEEDFE;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font-ui);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.55;font-feature-settings:'tnum' 1;letter-spacing:-.1px}
+  .logo,h1,h2,h3,.stat .n,.mock h3{font-family:var(--font-display)}
+  .stat .n{font-variant-numeric:tabular-nums}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .btn{display:inline-block;border:0;font:inherit;font-weight:800;font-size:15px;border-radius:11px;padding:13px 22px;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--green);color:#fff} .btn.primary:hover{background:var(--green-d);transform:translateY(-1px)}
+  .btn.light{background:#fff;color:var(--green-d);border:1.5px solid var(--green-l)} .btn.light:hover{border-color:var(--green)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3)} .btn.ghost:hover{background:rgba(255,255,255,.2)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .navbar{display:flex;align-items:center;gap:14px;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:-.4px}
+  .logo .mark{width:36px;height:36px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:19px}
+  .navlinks{margin-left:auto;display:flex;align-items:center;gap:26px}
+  .navlinks a{font-weight:600;font-size:14.5px;color:var(--muted)} .navlinks a:hover{color:var(--ink)}
+  @media(max-width:760px){.navlinks a:not(.btn){display:none}}
+
+  /* hero */
+  .hero{background:radial-gradient(1200px 500px at 80% -10%, #157f5f 0%, var(--green-dd) 55%);color:#fff;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:72px}
+  @media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:46px;padding-bottom:52px}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:30px;color:#9FE1CB}
+  h1{font-size:48px;line-height:1.05;letter-spacing:-1.2px;margin:18px 0 14px;font-weight:900}
+  @media(max-width:860px){h1{font-size:36px}}
+  .hero p.lead{font-size:18px;color:#CFEFE3;max-width:520px;margin:0 0 26px}
+  .signup{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+  .signup input{flex:1;min-width:200px;border:0;border-radius:11px;padding:13px 16px;font:inherit;font-size:15px}
+  .signup .note{width:100%;font-size:12.5px;color:#9FE1CB;margin-top:2px}
+  .heroactions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .trustline{margin-top:22px;font-size:13px;color:#9FE1CB;display:flex;gap:18px;flex-wrap:wrap}
+  .trustline b{color:#fff}
+
+  /* hero card mock */
+  .mock{background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.3);padding:18px;transform:rotate(1.5deg)}
+  .mock .mhead{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .mock .badge{background:var(--green-l);color:var(--green-d);border-radius:6px;padding:3px 8px;font-size:10px}
+  .mock h3{margin:10px 0 2px;font-size:18px}
+  .mock .q{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .mock .sides{display:flex;gap:8px}
+  .mock .s{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:13.5px}
+  .mock .s.on{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+  .mock .esc{margin-top:12px;background:var(--green-l);color:var(--green-d);border-radius:9px;padding:9px 11px;font-size:12.5px;font-weight:700;display:flex}
+  .mock .esc span{margin-left:auto}
+  .mock .pay{margin-top:8px;font-size:12px;color:var(--muted)} .mock .pay b{color:var(--green-d)} .mock .pay .r{color:var(--gold);font-weight:800}
+
+  /* stats */
+  .stats{background:var(--soft);border-bottom:1px solid var(--line)}
+  .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:26px 22px}
+  @media(max-width:760px){.stats .wrap{grid-template-columns:1fr 1fr}}
+  .stat .n{font-size:26px;font-weight:900;letter-spacing:-.5px;color:var(--green-d)}
+  .stat .l{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  /* sections */
+  section.pad{padding:66px 0}
+  .kicker{font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--green)}
+  h2{font-size:32px;letter-spacing:-.7px;margin:8px 0 10px;font-weight:900}
+  .sectlead{color:var(--muted);font-size:16px;max-width:620px;margin:0 0 34px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:820px){.cards{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:var(--green-l)}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .step .num{font-size:13px;font-weight:900;color:#fff;background:var(--green);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px}
+
+  /* why band */
+  .band{background:var(--green-dd);color:#fff}
+  .band .ic{background:rgba(255,255,255,.1)}
+  .band .card{background:transparent;border-color:rgba(255,255,255,.14)}
+  .band .card p{color:#A9D7C8} .band h2{color:#fff} .band .sectlead{color:#A9D7C8}
+
+  /* markets */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .chip{border:1.5px solid var(--line);border-radius:30px;padding:9px 16px;font-weight:700;font-size:14px;background:#fff}
+  .chip.tv{background:var(--purple-l);border-color:#d9d5f6;color:var(--purple)}
+  .chip.foot{background:var(--green-l);border-color:#bfe6d8;color:var(--green-d)}
+  .chip.sport{background:var(--gold-l);border-color:#f0dca6;color:#9a6b06}
+
+  /* cta */
+  .cta{background:linear-gradient(120deg,var(--green-d),var(--green));color:#fff;border-radius:22px;padding:46px;text-align:center;margin:10px 0}
+  .cta h2{color:#fff;font-size:30px} .cta p{color:#CFEFE3;max-width:520px;margin:6px auto 22px}
+  .cta .signup{margin:0 auto;justify-content:center}
+
+  /* faq */
+  details{border:1px solid var(--line);border-radius:12px;padding:4px 18px;margin-bottom:10px;background:#fff}
+  details summary{cursor:pointer;font-weight:800;font-size:16px;padding:14px 0;list-style:none;display:flex;align-items:center}
+  details summary::after{content:'+';margin-left:auto;color:var(--green);font-size:22px;font-weight:700}
+  details[open] summary::after{content:'–'}
+  details p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+
+  /* footer */
+  footer{background:var(--soft);border-top:1px solid var(--line);padding:40px 0;font-size:13.5px;color:var(--muted)}
+  .foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .age{font-weight:900;color:#fff;background:var(--ink);border-radius:8px;padding:3px 8px;font-size:12px}
+  .disclaimer{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:16px}
+  .themebtn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex-shrink:0}
+  .themebtn:hover{border-color:var(--green)}
+  /* ===== Dark mode ===== */
+  body.dark{
+    --bg:#0A1410; --soft:#0E1A15; --card:#12201A; --ink:#E9F1ED; --muted:#8CA69B; --line:#23382E;
+    --green:#27B888; --green-l:#15362B; --gold-l:#33290F; --purple-l:#211E39;
+    color-scheme:dark;
+  }
+  body.dark nav{background:rgba(10,20,16,.9)}
+  body.dark .themebtn{background:var(--card)}
+  body.dark .btn.light{background:#12201A;color:#62E3BD;border-color:var(--line)}
+  body.dark .card{background:var(--card);border-color:var(--line)}
+  body.dark .band .card{background:transparent}
+  body.dark .chip{background:#12201A;border-color:var(--line)}
+  body.dark .chip.foot{color:#62E3BD;border-color:rgba(39,184,136,.35)}
+  body.dark .chip.tv{color:#B6AEF2;border-color:rgba(127,119,221,.35)}
+  body.dark .chip.sport{color:#F2C879;border-color:rgba(233,163,11,.35)}
+  body.dark .stat .n{color:#62E3BD}
+  body.dark details{background:var(--card);border-color:var(--line)}
+  body.dark .age{background:#1B2C24;color:#CDEFE2}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap navbar">
+    <div class="logo"><span class="mark">₦</span> BOARDMAN</div>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#why">Why BOARDMAN</a>
+      <a href="#markets">Markets</a>
+      <a href="#faq">FAQ</a>
+      <button id="theme" class="themebtn" aria-label="Toggle theme" title="Toggle light / dark">🌙</button>
+      <a href="app.html" class="btn light">Try the demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">🇳🇬 Peer-to-peer betting exchange</span>
+      <h1>The house always wins.<br>So we removed the house.</h1>
+      <p class="lead">BOARDMAN matches you against other Nigerians on football and the shows you already love. Fair odds, your stake held safely in escrow — we just hold the board and take a small cut.</p>
+      <form class="signup" id="waitlist">
+        <input type="email" id="email" placeholder="Enter your email" required />
+        <button class="btn primary" type="submit">Join the waitlist</button>
+        <div class="note" id="wl-note">Be first on the board when we launch in Lagos.</div>
+      </form>
+      <div class="heroactions">
+        <a href="app.html" class="btn ghost">▶ Try the live demo</a>
+      </div>
+      <div class="trustline">
+        <div><b>No house</b> · fair odds</div>
+        <div><b>5%</b> flat commission</div>
+        <div><b>Zero</b> hidden margin</div>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mhead"><span class="badge">AFCON</span> Sun 20:00</div>
+        <h3>🇳🇬 Nigeria vs Ghana 🇬🇭</h3>
+        <div class="q">Who wins the derby?</div>
+        <div class="sides"><div class="s on">Nigeria</div><div class="s">Ghana</div></div>
+        <div class="esc">🔒 Matched — both stakes in escrow <span>₦10,000</span></div>
+        <div class="pay">Result in → winner takes <b>₦9,750</b>, BOARDMAN keeps <span class="r">₦250</span>. We never touch the risk.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><div class="n">₦1.8bn</div><div class="l">bet in Nigeria every day</div></div>
+    <div class="stat"><div class="n">60M+</div><div class="l">Nigerians who bet</div></div>
+    <div class="stat"><div class="n">5%</div><div class="l">flat cut — no rigged odds</div></div>
+    <div class="stat"><div class="n">₦0</div><div class="l">house risk, ever</div></div>
+  </div>
+</div>
+
+<!-- HOW -->
+<section class="pad" id="how">
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2>Three taps. No bookie.</h2>
+    <p class="sectlead">BOARDMAN is an exchange, not a bookmaker. You bet other people — we just run the board.</p>
+    <div class="cards">
+      <div class="card step"><div class="num">1</div><h3>Post or find a bet</h3><p>Set your own bet, or browse open bets from other users and take the opposite side. You pick the odds — not a house.</p></div>
+      <div class="card step"><div class="num">2</div><h3>We match & hold the money</h3><p>The moment two sides agree, both stakes lock into escrow on a transparent ledger. Neutral, safe, traceable to the kobo.</p></div>
+      <div class="card step"><div class="num">3</div><h3>Winner takes the pot</h3><p>Result comes in, the winner is paid instantly, and BOARDMAN keeps a flat 5%. We win on volume — never on you losing.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="pad band" id="why">
+  <div class="wrap">
+    <div class="kicker" style="color:#9FE1CB">Why BOARDMAN</div>
+    <h2>The house can't beat you — because there is no house.</h2>
+    <p class="sectlead">Bookmakers profit when you lose. We don't. That one difference changes everything.</p>
+    <div class="cards">
+      <div class="card"><div class="ic">⚖️</div><h3>Fair, market odds</h3><p>Odds set by other punters, not a margin-maximising house. Better value on every bet.</p></div>
+      <div class="card"><div class="ic">🔒</div><h3>Your money, in escrow</h3><p>Stakes are held on a double-entry ledger where every kobo is traceable. No funny business.</p></div>
+      <div class="card"><div class="ic">🤝</div><h3>We're neutral</h3><p>We take a flat cut and never a position — so we have zero incentive to rig anything.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETS -->
+<section class="pad" id="markets">
+  <div class="wrap">
+    <div class="kicker">Markets</div>
+    <h2>Bet on what Naija already loves.</h2>
+    <p class="sectlead">From the Premier League to Sunday eviction night — if people argue about it, you can bet on it.</p>
+    <div class="chips">
+      <span class="chip foot">⚽ EPL</span>
+      <span class="chip foot">⚽ NPFL</span>
+      <span class="chip foot">⚽ Champions League</span>
+      <span class="chip foot">⚽ AFCON</span>
+      <span class="chip tv">🎬 BBNaija</span>
+      <span class="chip sport">🥊 Boxing</span>
+      <span class="chip sport">🏀 NBA</span>
+      <span class="chip tv">🏆 Award shows</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="pad" style="padding-top:10px">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Get on the board first.</h2>
+      <p>Join the waitlist and we'll let you know the moment BOARDMAN goes live in Lagos.</p>
+      <form class="signup" id="waitlist2">
+        <input type="email" id="email2" placeholder="Enter your email" required />
+        <button class="btn primary" type="submit" style="background:#fff;color:var(--green-d)">Join the waitlist</button>
+        <div class="note" id="wl-note2" style="text-align:center"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="pad" id="faq" style="padding-top:10px">
+  <div class="wrap">
+    <div class="kicker">FAQ</div>
+    <h2 style="margin-bottom:26px">Good questions.</h2>
+    <details open><summary>How does BOARDMAN make money?</summary><p>A flat 5% commission on winnings (a little more on pooled markets). We never place a bet ourselves, so unlike a bookmaker we don't need you to lose — we earn on the volume of bets matched.</p></details>
+    <details><summary>Is my money safe?</summary><p>When a bet matches, both stakes are locked in escrow on a transparent, double-entry ledger where every kobo is traceable. At launch, customer funds sit in a segregated trust account with a licensed payment partner.</p></details>
+    <details><summary>Is this legal in Nigeria?</summary><p>Following the 2024 move to state-level regulation, we're building toward a state gaming licence (starting with Lagos / LSLGA), with full KYC and responsible-gambling controls. Today this is a prototype using simulated naira — no real money moves yet.</p></details>
+    <details><summary>What can I bet on?</summary><p>Football (EPL, NPFL, Champions League, AFCON), other sports like boxing and basketball, and reality TV such as BBNaija evictions and winners.</p></details>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="logo" style="font-size:18px"><span class="mark" style="width:30px;height:30px;font-size:16px">₦</span> BOARDMAN</div>
+      <span style="margin-left:auto"></span>
+      <a href="#how">How it works</a>
+      <a href="#why">Why</a>
+      <a href="#faq">FAQ</a>
+      <a href="app.html">Demo</a>
+      <span class="age">18+</span>
+    </div>
+    <div class="disclaimer">
+      <b>Play responsibly.</b> Betting is for adults 18 and over and can be addictive — never stake more than you can afford to lose.
+      BOARDMAN is currently an early prototype using <b>simulated naira</b>; it is not yet licensed and no real money is accepted.
+      Real-money operation is subject to obtaining a state gaming licence and a licensed payment partner. © <span id="yr"></span> BOARDMAN.
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  function handleWaitlist(formId, emailId, noteId){
+    const f=document.getElementById(formId);
+    if(!f) return;
+    f.addEventListener('submit', e=>{
+      e.preventDefault();
+      const email=document.getElementById(emailId).value.trim();
+      if(!email) return;
+      try{
+        const list=JSON.parse(localStorage.getItem('boardman_waitlist')||'[]');
+        if(!list.includes(email)) list.push(email);
+        localStorage.setItem('boardman_waitlist', JSON.stringify(list));
+      }catch(_){}
+      f.querySelector('input').value='';
+      const note=document.getElementById(noteId);
+      note.style.color = noteId==='wl-note2' ? '#04342C' : 'var(--green-d)';
+      note.style.fontWeight='800';
+      note.textContent = "🎉 You're on the board! We'll reach out when BOARDMAN launches.";
+    });
+  }
+  handleWaitlist('waitlist','email','wl-note');
+  handleWaitlist('waitlist2','email2','wl-note2');
+
+  // theme toggle (shared with the app via the same key)
+  (function(){
+    const tbtn = document.getElementById('theme');
+    function apply(t){ document.body.classList.toggle('dark', t==='dark'); if(tbtn) tbtn.textContent = t==='dark' ? '☀️' : '🌙'; }
+    let theme = localStorage.getItem('boardman_theme') || ((window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+    apply(theme);
+    if(tbtn) tbtn.addEventListener('click', ()=>{ theme = document.body.classList.contains('dark') ? 'light' : 'dark'; localStorage.setItem('boardman_theme', theme); apply(theme); });
+  })();
+</script>
+</body>
+</html>
